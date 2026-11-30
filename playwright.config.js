@@ -1,5 +1,7 @@
 const { defineConfig } = require('@playwright/test');
 
+require('dotenv').config({ quiet: true });
+
 module.exports = defineConfig({
   testDir: './tests',
 
@@ -42,7 +44,12 @@ module.exports = defineConfig({
   // Arranca el servidor antes de ejecutar los tests
   webServer: {
     // Forzar HOST 127.0.0.1 para evitar conflictos IPv6/DNS en GitHub Actions
-    command: 'HOST=127.0.0.1 npm start',
+    command: 'node index.js',
+    env: {
+      HOST: '127.0.0.1',
+      ADMIN_USERNAME: process.env.ADMIN_USERNAME || 'playwright-test',
+      ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || 'playwright-test-password',
+    },
     url: 'http://127.0.0.1:3000/health',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000, // Margen amplio para que CI levante dependencias y SQLite sin prisa
