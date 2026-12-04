@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: 3a8e5ef9-36d6-4b07-8f4a-0ee20367be4d
+
+cloudResources:
+  collections:
+    ../postman/collections/RCA Salud - Empleados API: a3884d1a-11d5-4a48-94d4-9b15c8b2a9c8
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

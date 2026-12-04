@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f2">
+    <meta name="description" content="Panel para administrar empleados.">
+    <title>Empleados | Panel de gestión</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell" id="app-shell" inert>
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Panel de empleados, inicio">
+          <span class="brand-mark" aria-hidden="true">E</span>
+          <span class="brand-name">equipo<span class="brand-dot">.</span></span>
+        </a>
+        <div class="topbar-right">
+          <span class="workspace-label">GESTIÓN DE PERSONAS</span>
+          <span class="connection-status" id="connection-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="connection-label">Conectando...</span>
+          </span>
+          <button class="button button-quiet logout-button" id="logout-button" type="button" hidden>Cerrar sesión</button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="page-heading" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow">TU ORGANIZACIÓN</p>
+            <h1 id="page-title">Personas <span class="heading-period">.</span></h1>
+            <p class="page-description">Toda la información de tu equipo, en un solo lugar.</p>
+          </div>
+          <button class="button button-secondary refresh-button" id="refresh-button" type="button">
+            <span aria-hidden="true">↻</span> Actualizar
+          </button>
+        </section>
+
+        <div class="notice" id="notice" role="status" aria-live="polite"></div>
+
+        <section class="stats-grid" aria-label="Resumen del equipo">
+          <article class="stat-card">
+            <div class="stat-icon stat-icon-green" aria-hidden="true">◎</div>
+            <div>
+              <p class="stat-label">PERSONAS EN EL EQUIPO</p>
+              <p class="stat-value" id="employee-count">—</p>
+            </div>
+            <span class="stat-caption">empleados</span>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon stat-icon-lilac" aria-hidden="true">$</div>
+            <div>
+              <p class="stat-label">NÓMINA MENSUAL</p>
+              <p class="stat-value stat-value-money" id="payroll-total">—</p>
+            </div>
+            <span class="stat-caption">salarios registrados</span>
+          </article>
+        </section>
+
+        <section class="management-grid" aria-label="Administración de empleados">
+          <aside class="form-card" aria-labelledby="form-title">
+            <div class="card-heading">
+              <div>
+                <p class="eyebrow">DIRECTORIO</p>
+                <h2 id="form-title">Sumar una persona</h2>
+              </div>
+              <span class="heading-icon" aria-hidden="true">＋</span>
+            </div>
+            <p class="form-description" id="form-description">Completá los datos para agregarla al equipo.</p>
+
+            <form id="employee-form">
+              <label class="field">
+                <span>Nombre</span>
+                <input id="nombre" name="nombre" type="text" autocomplete="given-name" placeholder="Ej. Ana" minlength="2" required>
+              </label>
+              <label class="field">
+                <span>Apellido</span>
+                <input id="apellido" name="apellido" type="text" autocomplete="family-name" placeholder="Ej. Gómez" minlength="2" required>
+              </label>
+              <label class="field">
+                <span>Correo electrónico</span>
+                <input id="email" name="email" type="email" autocomplete="email" placeholder="ana@empresa.com" required>
+              </label>
+              <label class="field">
+                <span>Puesto</span>
+                <input id="puesto" name="puesto" type="text" autocomplete="organization-title" placeholder="Ej. Diseñadora" minlength="2" required>
+              </label>
+              <label class="field">
+                <span>Salario mensual <span class="field-hint">ARS</span></span>
+                <input id="salario" name="salario" type="number" min="0.01" step="0.01" placeholder="3500000" required>
+              </label>
+              <div class="form-actions">
+                <button class="button button-primary" id="submit-button" type="submit">Agregar persona <span aria-hidden="true">→</span></button>
+                <button class="button button-quiet" id="cancel-button" type="button" hidden>Cancelar</button>
+              </div>
+            </form>
+            <p class="form-footnote"><span aria-hidden="true">✳</span> Todos los campos son obligatorios.</p>
+          </aside>
+
+          <section class="directory-card" aria-labelledby="directory-title">
+            <div class="directory-header">
+              <div>
+                <p class="eyebrow">EL EQUIPO</p>
+                <h2 id="directory-title">Directorio <span class="count-pill" id="visible-count">0</span></h2>
+              </div>
+              <label class="search-box">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <span class="visually-hidden">Buscar empleados</span>
+                <input id="search-input" type="search" placeholder="Buscar..." autocomplete="off">
+                <kbd>/</kbd>
+              </label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">PERSONA</th>
+                    <th scope="col">PUESTO</th>
+                    <th scope="col">SALARIO MENSUAL</th>
+                    <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                  </tr>
+                </thead>
+                <tbody id="employee-rows">
+                  <tr><td class="table-message" colspan="4">Cargando el equipo...</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="directory-footer">
+              <span class="footer-dot" aria-hidden="true"></span>
+              <span id="directory-footer-text">Conectando con el directorio</span>
+            </div>
+          </section>
+        </section>
+        <footer class="page-footer">
+          <span>Hecho para que el trabajo en equipo sea más simple.</span>
+          <span class="footer-brand">equipo<span class="brand-dot">.</span></span>
+        </footer>
+      </main>
+    </div>
+    <div class="login-overlay" id="login-overlay">
+      <section class="login-card" role="dialog" aria-modal="true" aria-labelledby="login-title" aria-describedby="login-description">
+        <div class="login-brand brand-mark" aria-hidden="true">E</div>
+        <p class="eyebrow login-eyebrow">GESTIÓN DE PERSONAS</p>
+        <h1 id="login-title">Qué bueno verte<span class="heading-period">.</span></h1>
+        <p class="login-description" id="login-description">Iniciá sesión para entrar al espacio de tu equipo.</p>
+        <form class="login-form" id="login-form">
+          <label class="field">
+            <span>Usuario</span>
+            <input id="login-username" name="username" type="text" autocomplete="username" placeholder="Tu usuario" required autofocus>
+          </label>
+          <label class="field">
+            <span>Contraseña</span>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+          </label>
+          <p class="login-error" id="login-error" role="alert" aria-live="polite"></p>
+          <button class="button button-primary login-submit" id="login-submit" type="submit">Ingresar <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="login-footnote"><span class="login-lock" aria-hidden="true">◈</span> Acceso protegido para tu organización</p>
+      </section>
+    </div>
+  </body>
+</html>

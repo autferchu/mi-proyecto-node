@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/empleados/1"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nombre": "Pedro",
+      "apellido": "Ramirez",
+      "email": "pedro.ramirez@example.com",
+      "puesto": "Analista",
+      "tipo_documento": "DNI",
+      "estado": "inactivo",
+      "salario": 0
+    }
+order: 6000

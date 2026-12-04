@@ -1,4 +1,7 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, request as playwrightRequest } from '@playwright/test';
+
+const TEST_USERNAME = process.env.ADMIN_USERNAME || 'playwright-test';
+const TEST_PASSWORD = process.env.ADMIN_PASSWORD || 'playwright-test-password';
 
 // ----------------------------
 // Helper para generar datos únicos
@@ -13,6 +16,71 @@ function crearEmpleadoValido(overrides = {}) {
     ...overrides
   };
 }
+
+test.beforeEach(async ({ request }) => {
+  const response = await request.post('/api/auth/login', {
+    data: { username: TEST_USERNAME, password: TEST_PASSWORD }
+  });
+
+  expect(response.status()).toBe(200);
+});
+
+test('La API requiere iniciar sesión', async () => {
+  const anonymousRequest = await playwrightRequest.newContext({
+    baseURL: 'http://127.0.0.1:3000'
+  });
+
+  try {
+    const response = await anonymousRequest.get('/api/empleados');
+    expect(response.status()).toBe(401);
+
+    const crossOriginRead = await anonymousRequest.get('/api/empleados', {
+      headers: { Origin: 'https://otro-sitio.example' }
+    });
+    expect(crossOriginRead.status()).toBe(403);
+
+    const crossOriginLogin = await anonymousRequest.post('/api/auth/login', {
+      data: { username: TEST_USERNAME, password: TEST_PASSWORD },
+      headers: { Origin: 'https://otro-sitio.example' }
+    });
+    expect(crossOriginLogin.status()).toBe(403);
+  } finally {
+    await anonymousRequest.dispose();
+  }
+});
+
+test('El login distingue credenciales incorrectas y permite entrar con las válidas', async () => {
+  const authRequest = await playwrightRequest.newContext({
+    baseURL: 'http://127.0.0.1:3000'
+  });
+
+  try {
+    const invalidLogin = await authRequest.post('/api/auth/login', {
+      data: { username: TEST_USERNAME, password: 'contraseña-incorrecta' }
+    });
+    expect(invalidLogin.status()).toBe(401);
+
+    const login = await authRequest.post('/api/auth/login', {
+      data: { username: TEST_USERNAME, password: TEST_PASSWORD }
+    });
+    expect(login.status()).toBe(200);
+    expect((await login.json()).authenticated).toBe(true);
+
+    const session = await authRequest.get('/api/auth/session');
+    expect((await session.json()).authenticated).toBe(true);
+
+    const employees = await authRequest.get('/api/empleados');
+    expect(employees.status()).toBe(200);
+
+    const logout = await authRequest.post('/api/auth/logout');
+    expect(logout.status()).toBe(200);
+
+    const revokedSession = await authRequest.get('/api/empleados');
+    expect(revokedSession.status()).toBe(401);
+  } finally {
+    await authRequest.dispose();
+  }
+});
 
 test.describe('CRUD Empleados', () => {
 

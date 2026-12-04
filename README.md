@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/Render-Deploy-46E3B7?style=for-the-badge&logo=render" alt="Render" />
 </p>
 
-API REST para gestionar empleados con Node.js y Express. Incluye validaciones, manejo de errores y soporte para SQLite en desarrollo y PostgreSQL en producción.
+Aplicación para gestionar empleados con una interfaz web y una API REST, desarrollada con Node.js y Express. Incluye validaciones, manejo de errores y soporte para SQLite en desarrollo y PostgreSQL en producción.
 
 ## Tabla de contenidos
 
@@ -27,6 +27,7 @@ API REST para gestionar empleados con Node.js y Express. Incluye validaciones, m
 
 Esta API permite:
 
+- Administrar el equipo desde una interfaz web
 - Crear empleados
 - Obtener todos los empleados
 - Obtener un empleado por ID
@@ -73,10 +74,22 @@ Creá un archivo `.env` con la siguiente estructura:
 ```env
 NODE_ENV=production
 PORT=3000
+ADMIN_USERNAME=tu_usuario
+ADMIN_PASSWORD=una_contraseña_de_al_menos_10_caracteres
 DATABASE_URL=postgresql://usuario:password@host:5432/mi_api_empleados
 ```
 
 Si `DATABASE_URL` no está definida, la aplicación usa SQLite por defecto. Esto es útil para entorno local o pruebas rápidas.
+
+`ADMIN_USERNAME` y `ADMIN_PASSWORD` son obligatorios para iniciar sesión; la contraseña debe tener al menos 10 caracteres. Configuralos como variables de entorno en Render para producción. No guardes tus credenciales reales en el repositorio. Las sesiones duran 8 horas y se invalidan al reiniciar el servidor.
+
+En PowerShell, configurá credenciales locales antes de iniciar la app:
+
+```powershell
+$env:ADMIN_USERNAME = "tu_usuario"
+$env:ADMIN_PASSWORD = "tu_contraseña_de_al_menos_10_caracteres"
+npm start
+```
 
 También podés usar el archivo base:
 
@@ -95,6 +108,14 @@ La API quedará disponible en:
 ```bash
 http://localhost:3000
 ```
+
+Abrí esa dirección en el navegador para usar el panel de empleados. Desde allí podés consultar, buscar, agregar, editar y eliminar personas; los cambios se guardan en la base de datos configurada para la API.
+
+## Smoke test de interfaz con Playwright
+
+Ejecutá `npm test -- --grep "Smoke:"` para comprobar que la pantalla de login acepta las credenciales configuradas, abre el panel y carga el directorio. La prueba no crea ni modifica empleados.
+
+Playwright carga las variables locales de `.env`; en CI usa las credenciales de prueba configuradas para el servidor.
 
 ## Endpoints
 

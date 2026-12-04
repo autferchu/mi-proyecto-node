@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/api/empleados/1"
+method: DELETE
+order: 7000

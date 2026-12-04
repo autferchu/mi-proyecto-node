@@ -1,8 +1,11 @@
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 const app = express();
 
 const rutasEmpleados = require("./routes/empleadosRoutes");
+const { router: rutasAuth, requireAuth } = require("./routes/authRoutes");
+const requireSameOrigin = require("./middleware/requireSameOrigin");
 
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
@@ -24,7 +27,11 @@ app.get("/health", (req, res) => {
   });
 });
 
-app.use("/api", rutasEmpleados);
+app.use(express.static(path.join(__dirname, "../public")));
+
+app.use("/api", requireSameOrigin);
+app.use("/api/auth", rutasAuth);
+app.use("/api", requireAuth, rutasEmpleados);
 
 app.get("/api/test", (req, res) => {
   res.json({

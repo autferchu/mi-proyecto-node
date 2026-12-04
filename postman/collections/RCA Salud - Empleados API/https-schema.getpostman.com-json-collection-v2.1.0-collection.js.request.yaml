@@ -1,0 +1,6 @@
+$kind: http-request
+name: https://schema.getpostman.com/json/collection/v2.1.0/collection.json
+description: ""
+url: https://schema.getpostman.com/json/collection/v2.1.0/collection.json
+method: GET
+order: 9000

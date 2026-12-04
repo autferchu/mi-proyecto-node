@@ -1,0 +1,4 @@
+$kind: collection
+description: Colección para probar la API de gestión de empleados.
+variables:
+  baseUrl: http://127.0.0.1:3000
