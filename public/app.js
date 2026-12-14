@@ -4,6 +4,10 @@ const notice = document.querySelector("#notice");
 const searchInput = document.querySelector("#search-input");
 const submitButton = document.querySelector("#submit-button");
 const cancelButton = document.querySelector("#cancel-button");
+const medicalFields = document.querySelector("#medical-fields");
+const specialtySelect = document.querySelector("#especialidad");
+const otherSpecialtyField = document.querySelector("#especialidad-otra-field");
+const otherSpecialtyInput = document.querySelector("#especialidad_otra");
 const refreshButton = document.querySelector("#refresh-button");
 const connectionStatus = document.querySelector("#connection-status");
 const connectionLabel = document.querySelector("#connection-label");
@@ -271,6 +275,8 @@ async function logout() {
 
 function startEditing(employee) {
   editingId = employee.id;
+  medicalFields.hidden = true;
+  medicalFields.disabled = true;
   employeeForm.elements.nombre.value = employee.nombre;
   employeeForm.elements.apellido.value = employee.apellido;
   employeeForm.elements.email.value = employee.email;
@@ -286,11 +292,30 @@ function startEditing(employee) {
 
 function resetForm() {
   employeeForm.reset();
+  medicalFields.hidden = false;
+  medicalFields.disabled = false;
+  otherSpecialtyField.hidden = true;
+  otherSpecialtyInput.disabled = true;
+  otherSpecialtyInput.required = false;
+  const today = new Date();
+  employeeForm.elements.fecha_consulta.value = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0")
+  ].join("-");
   editingId = null;
   document.querySelector("#form-title").textContent = "Sumar una persona";
   document.querySelector("#form-description").textContent = "Completá los datos para agregarla al equipo.";
   submitButton.innerHTML = 'Agregar persona <span aria-hidden="true">→</span>';
   cancelButton.hidden = true;
+}
+
+function updateOtherSpecialtyField() {
+  const isOther = specialtySelect.value === "Otra";
+  otherSpecialtyField.hidden = !isOther;
+  otherSpecialtyInput.disabled = !isOther;
+  otherSpecialtyInput.required = isOther;
+  if (!isOther) otherSpecialtyInput.value = "";
 }
 
 async function saveEmployee(event) {
@@ -340,6 +365,7 @@ async function deleteEmployee(employee) {
 }
 
 employeeForm.addEventListener("submit", saveEmployee);
+specialtySelect.addEventListener("change", updateOtherSpecialtyField);
 loginForm.addEventListener("submit", login);
 logoutButton.addEventListener("click", logout);
 cancelButton.addEventListener("click", () => {
@@ -363,5 +389,6 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+resetForm();
 checkConnection();
 checkSession();

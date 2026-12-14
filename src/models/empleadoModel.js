@@ -2,7 +2,11 @@ const db = require("../config/db");
 
 const Empleado = {
   obtenerTodos: (callback) => {
-    db.all("SELECT * FROM empleados ORDER BY id ASC", [], callback);
+    db.all(
+      "SELECT id, nombre, apellido, email, puesto, salario FROM empleados ORDER BY id ASC",
+      [],
+      callback
+    );
   },
 
   obtenerPorId: (id, callback) => {
@@ -16,8 +20,8 @@ const Empleado = {
   crear: (empleado, callback) => {
     const sql = `
       INSERT INTO empleados
-      (nombre, apellido, email, puesto, salario)
-      VALUES (?, ?, ?, ?, ?)
+      (nombre, apellido, email, puesto, salario, medico_responsable, especialidad, fecha_consulta, observaciones)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
     db.run(
@@ -27,7 +31,11 @@ const Empleado = {
         empleado.apellido,
         empleado.email,
         empleado.puesto,
-        empleado.salario
+        empleado.salario,
+        empleado.medico_responsable,
+        empleado.especialidad,
+        empleado.fecha_consulta,
+        empleado.observaciones
       ],
       (err, result) => {
         if (err) {

@@ -91,12 +91,49 @@
                 <span>Salario mensual <span class="field-hint">ARS</span></span>
                 <input id="salario" name="salario" type="number" min="0.01" step="0.01" placeholder="3500000" required>
               </label>
+              <fieldset class="medical-fields" id="medical-fields">
+                <legend>Ficha médica</legend>
+                <p class="medical-description">Completá esta sección con el médico responsable.</p>
+                <label class="field">
+                  <span>Médico responsable</span>
+                  <input id="medico_responsable" name="medico_responsable" type="text" minlength="2" maxlength="100" autocomplete="name" placeholder="Nombre del médico" required>
+                </label>
+                <label class="field">
+                  <span>Especialidad</span>
+                  <select id="especialidad" name="especialidad" required>
+                    <option value="">Seleccioná una especialidad</option>
+                    <option value="Clínica médica">Clínica médica</option>
+                    <option value="Cardiología">Cardiología</option>
+                    <option value="Dermatología">Dermatología</option>
+                    <option value="Endocrinología">Endocrinología</option>
+                    <option value="Ginecología y obstetricia">Ginecología y obstetricia</option>
+                    <option value="Neurología">Neurología</option>
+                    <option value="Oftalmología">Oftalmología</option>
+                    <option value="Pediatría">Pediatría</option>
+                    <option value="Psiquiatría">Psiquiatría</option>
+                    <option value="Traumatología">Traumatología</option>
+                    <option value="Otra">Otra</option>
+                  </select>
+                </label>
+                <label class="field" id="especialidad-otra-field" hidden>
+                  <span>Indicá la especialidad</span>
+                  <input id="especialidad_otra" name="especialidad_otra" type="text" minlength="2" maxlength="100" placeholder="Otra especialidad" disabled>
+                </label>
+                <label class="field">
+                  <span>Fecha de atención</span>
+                  <input id="fecha_consulta" name="fecha_consulta" type="date" required>
+                </label>
+                <label class="field">
+                  <span>Observaciones <span class="field-hint">opcional</span></span>
+                  <textarea id="observaciones" name="observaciones" rows="3" maxlength="2000" placeholder="Solo información necesaria"></textarea>
+                </label>
+              </fieldset>
               <div class="form-actions">
                 <button class="button button-primary" id="submit-button" type="submit">Agregar persona <span aria-hidden="true">→</span></button>
                 <button class="button button-quiet" id="cancel-button" type="button" hidden>Cancelar</button>
               </div>
             </form>
-            <p class="form-footnote"><span aria-hidden="true">✳</span> Todos los campos son obligatorios.</p>
+            <p class="form-footnote"><span aria-hidden="true">✳</span> Todos los campos son obligatorios, excepto observaciones.</p>
           </aside>
 
           <section class="directory-card" aria-labelledby="directory-title">
@@ -143,7 +180,7 @@
       <section class="login-card" role="dialog" aria-modal="true" aria-labelledby="login-title" aria-describedby="login-description">
         <div class="login-brand brand-mark" aria-hidden="true">E</div>
         <p class="eyebrow login-eyebrow">GESTIÓN DE PERSONAS</p>
-        <h1 id="login-title">Qué bueno verte<span class="heading-period">.</span></h1>
+        <h1 id="login-title">Bienvenido<span class="heading-period">.</span></h1>
         <p class="login-description" id="login-description">Iniciá sesión para entrar al espacio de tu equipo.</p>
         <form class="login-form" id="login-form">
           <label class="field">

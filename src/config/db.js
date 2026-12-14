@@ -2,6 +2,13 @@ const sqlite3 = require("sqlite3").verbose();
 const { Pool } = require("pg");
 const path = require("path");
 
+const medicalColumns = [
+  { name: "medico_responsable", type: "TEXT" },
+  { name: "especialidad", type: "TEXT" },
+  { name: "fecha_consulta", type: "TEXT" },
+  { name: "observaciones", type: "TEXT" }
+];
+
 const createSqliteDb = () => {
   const dbPath = path.resolve(__dirname, "../../database/miapi.db");
 
@@ -13,22 +20,55 @@ const createSqliteDb = () => {
     }
   });
 
-  db.serialize(() => {
-    db.run(`
-      CREATE TABLE IF NOT EXISTS empleados (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        nombre TEXT NOT NULL,
-        apellido TEXT NOT NULL,
-        email TEXT UNIQUE NOT NULL,
-        puesto TEXT NOT NULL,
-        salario REAL NOT NULL CHECK (salario > 0)
-      )
-    `, (err) => {
-      if (err) {
-        console.error("Error al crear la tabla en SQLite:", err.message);
-      } else {
-        console.log("Tabla empleados verificada correctamente");
-      }
+  const ready = new Promise((resolve, reject) => {
+    db.serialize(() => {
+      db.run(`
+        CREATE TABLE IF NOT EXISTS empleados (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          nombre TEXT NOT NULL,
+          apellido TEXT NOT NULL,
+          email TEXT UNIQUE NOT NULL,
+          puesto TEXT NOT NULL,
+          salario REAL NOT NULL CHECK (salario > 0),
+          medico_responsable TEXT,
+          especialidad TEXT,
+          fecha_consulta TEXT,
+          observaciones TEXT
+        )
+      `, (createError) => {
+        if (createError) {
+          reject(createError);
+        }
+      });
+
+      db.all("PRAGMA table_info(empleados)", [], (pragmaError, columns) => {
+        if (pragmaError) {
+          reject(pragmaError);
+          return;
+        }
+
+        const existingColumns = new Set(columns.map((column) => column.name));
+        const missingColumns = medicalColumns.filter(({ name }) => !existingColumns.has(name));
+        const addNextColumn = () => {
+          const column = missingColumns.shift();
+          if (!column) {
+            console.log("Tabla empleados verificada correctamente");
+            resolve();
+            return;
+          }
+
+          db.run(`ALTER TABLE empleados ADD COLUMN ${column.name} ${column.type}`, (alterError) => {
+            if (alterError) {
+              reject(alterError);
+              return;
+            }
+
+            addNextColumn();
+          });
+        };
+
+        addNextColumn();
+      });
     });
   });
 
@@ -38,30 +78,32 @@ const createSqliteDb = () => {
         callback = params;
         params = [];
       }
-      db.all(sql, params, callback);
+      ready.then(() => db.all(sql, params, callback), (err) => callback(err));
     },
     get: (sql, params, callback) => {
       if (typeof params === "function") {
         callback = params;
         params = [];
       }
-      db.get(sql, params, callback);
+      ready.then(() => db.get(sql, params, callback), (err) => callback(err));
     },
     run: (sql, params, callback) => {
       if (typeof params === "function") {
         callback = params;
         params = [];
       }
-      db.run(sql, params, function (err) {
-        if (err) {
-          return callback(err);
-        }
+      ready.then(() => {
+        db.run(sql, params, function (err) {
+          if (err) {
+            return callback(err);
+          }
 
-        callback(null, {
-          changes: this.changes,
-          lastID: this.lastID
+          callback(null, {
+            changes: this.changes,
+            lastID: this.lastID
+          });
         });
-      });
+      }, (err) => callback(err));
     },
     close: (callback) => db.close(callback)
   };
@@ -77,18 +119,33 @@ const createPostgresDb = () => {
     console.error("Unexpected PostgreSQL error", err);
   });
 
-  pool.query(`
+  const ready = pool.query(`
     CREATE TABLE IF NOT EXISTS empleados (
       id SERIAL PRIMARY KEY,
       nombre TEXT NOT NULL,
       apellido TEXT NOT NULL,
       email TEXT UNIQUE NOT NULL,
       puesto TEXT NOT NULL,
-      salario NUMERIC NOT NULL CHECK (salario > 0)
+      salario NUMERIC NOT NULL CHECK (salario > 0),
+      medico_responsable TEXT,
+      especialidad TEXT,
+      fecha_consulta TEXT,
+      observaciones TEXT
     )
   `)
-    .then(() => console.log("Conectado a PostgreSQL"))
-    .catch((err) => console.error("Error al crear la tabla en PostgreSQL:", err.message));
+    .then(() => medicalColumns.reduce(
+      (migration, { name, type }) => migration.then(
+        () => pool.query(`ALTER TABLE empleados ADD COLUMN IF NOT EXISTS ${name} ${type}`)
+      ),
+      Promise.resolve()
+    ))
+    .then(() => console.log("Conectado a PostgreSQL"));
+  ready.catch((err) => console.error("Error al inicializar PostgreSQL:", err.message));
+
+  const toPostgresSql = (sql) => {
+    let parameterIndex = 0;
+    return sql.replace(/\?/g, () => `$${++parameterIndex}`);
+  };
 
   return {
     all: (sql, params, callback) => {
@@ -97,8 +154,8 @@ const createPostgresDb = () => {
         params = [];
       }
 
-      pool
-        .query(sql, params)
+      ready
+        .then(() => pool.query(toPostgresSql(sql), params))
         .then((result) => callback(null, result.rows))
         .catch((err) => callback(err));
     },
@@ -108,8 +165,8 @@ const createPostgresDb = () => {
         params = [];
       }
 
-      pool
-        .query(sql, params)
+      ready
+        .then(() => pool.query(toPostgresSql(sql), params))
         .then((result) => callback(null, result.rows[0] || null))
         .catch((err) => callback(err));
     },
@@ -119,8 +176,8 @@ const createPostgresDb = () => {
         params = [];
       }
 
-      pool
-        .query(sql, params)
+      ready
+        .then(() => pool.query(toPostgresSql(sql), params))
         .then((result) => {
           const lastRowId = result.rows?.[0]?.id ?? null;
           callback(null, {

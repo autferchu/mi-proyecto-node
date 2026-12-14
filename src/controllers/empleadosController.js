@@ -1,6 +1,25 @@
 const Empleado = require("../models/empleadoModel");
 
 const regexTexto = /^[A-Za-zÀ-ÖØ-öø-ÿ\s'\-]+$/u;
+const especialidades = new Set([
+  "Clínica médica",
+  "Cardiología",
+  "Dermatología",
+  "Endocrinología",
+  "Ginecología y obstetricia",
+  "Neurología",
+  "Oftalmología",
+  "Pediatría",
+  "Psiquiatría",
+  "Traumatología",
+  "Otra"
+]);
+
+function isValidDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
 
 exports.getEmpleados = (req, res) => {
   Empleado.obtenerTodos((err, rows) => {
@@ -29,7 +48,18 @@ exports.getEmpleadoById = (req, res) => {
 };
 
 exports.createEmpleado = (req, res) => {
-  const { nombre, apellido, email, puesto, salario } = req.body;
+  const {
+    nombre,
+    apellido,
+    email,
+    puesto,
+    salario,
+    medico_responsable,
+    especialidad,
+    especialidad_otra,
+    fecha_consulta,
+    observaciones
+  } = req.body;
 
   if ([nombre, apellido, email, puesto, salario].some((valor) => valor == null)) {
     return res.status(400).json({ error: "Todos los campos son obligatorios" });
@@ -69,6 +99,35 @@ exports.createEmpleado = (req, res) => {
     return res.status(400).json({ error: "El salario debe ser un número mayor que 0" });
   }
 
+  if (typeof medico_responsable !== "string" || medico_responsable.trim().length < 2 || medico_responsable.trim().length > 100) {
+    return res.status(400).json({ error: "Ingresá el nombre del médico responsable (entre 2 y 100 caracteres)" });
+  }
+
+  if (!especialidades.has(especialidad)) {
+    return res.status(400).json({ error: "Seleccioná una especialidad válida" });
+  }
+
+  let especialidadFinal = especialidad;
+  if (especialidad === "Otra") {
+    especialidadFinal = typeof especialidad_otra === "string" ? especialidad_otra.trim() : "";
+  }
+  if (especialidadFinal.length < 2 || especialidadFinal.length > 100) {
+    return res.status(400).json({ error: "Ingresá una especialidad válida (entre 2 y 100 caracteres)" });
+  }
+
+  if (typeof fecha_consulta !== "string" || !isValidDate(fecha_consulta)) {
+    return res.status(400).json({ error: "Ingresá una fecha de atención válida" });
+  }
+
+  if (observaciones != null && typeof observaciones !== "string") {
+    return res.status(400).json({ error: "Las observaciones deben ser texto" });
+  }
+
+  const observacionesLimpias = (observaciones || "").trim();
+  if (observacionesLimpias.length > 2000) {
+    return res.status(400).json({ error: "Las observaciones no pueden superar los 2000 caracteres" });
+  }
+
   Empleado.obtenerPorEmail(emailLimpio, (err, empleadoExistente) => {
     if (err) {
       return res.status(500).json({ error: err.message });
@@ -84,7 +143,11 @@ exports.createEmpleado = (req, res) => {
         apellido: apellidoLimpio,
         email: emailLimpio,
         puesto: puestoLimpio,
-        salario: salarioNumero
+        salario: salarioNumero,
+        medico_responsable: medico_responsable.trim(),
+        especialidad: especialidadFinal,
+        fecha_consulta,
+        observaciones: observacionesLimpias
       },
       (error, empleadoCreado) => {
         if (error) {

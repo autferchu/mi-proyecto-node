@@ -6,12 +6,12 @@ const password = process.env.ADMIN_PASSWORD || 'playwright-test-password';
 test('Smoke: login, alta, edición y baja de un empleado desde el panel', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page.getByRole('dialog', { name: /qué bueno verte/i })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: /bienvenido/i })).toBeVisible();
   await page.locator('#login-username').fill(username);
   await page.locator('#login-password').fill(password);
   await page.getByRole('button', { name: /ingresar/i }).click();
 
-  await expect(page.getByRole('dialog', { name: /qué bueno verte/i })).toBeHidden();
+  await expect(page.getByRole('dialog', { name: /bienvenido/i })).toBeHidden();
   await expect(page.locator('#connection-label')).toHaveText('Sistema conectado');
   await expect(page.locator('#employee-count')).toHaveText(/^\d+$/);
   await expect(page.getByRole('heading', { name: /directorio/i })).toBeVisible();
@@ -32,6 +32,10 @@ test('Smoke: login, alta, edición y baja de un empleado desde el panel', async 
   await page.locator('#email').fill(employee.email);
   await page.locator('#puesto').fill(employee.puesto);
   await page.locator('#salario').fill(employee.salario);
+  await page.locator('#medico_responsable').fill('Dra. Laura Méndez');
+  await page.locator('#especialidad').selectOption('Cardiología');
+  await page.locator('#fecha_consulta').fill('2026-01-15');
+  await page.locator('#observaciones').fill('Control de rutina');
   await page.locator('#submit-button').click();
 
   const employeeRow = page.locator('#employee-rows tr').filter({ hasText: employee.email });

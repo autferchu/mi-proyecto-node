@@ -29,7 +29,9 @@ body {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
 }
 
@@ -387,6 +389,8 @@ h2 {
 }
 
 .field input,
+.field select,
+.field textarea,
 .search-box input {
   width: 100%;
   min-width: 0;
@@ -403,16 +407,52 @@ h2 {
   padding: 0 11px;
 }
 
+.field select {
+  height: 38px;
+  padding: 0 10px;
+}
+
+.field textarea {
+  min-height: 76px;
+  padding: 9px 11px;
+  resize: vertical;
+}
+
 .field input::placeholder,
+.field textarea::placeholder,
 .search-box input::placeholder {
   color: #a8aea7;
 }
 
 .field input:focus,
+.field select:focus,
+.field textarea:focus,
 .search-box input:focus {
   border-color: #83b194;
   outline: 0;
   box-shadow: 0 0 0 3px rgba(55, 124, 84, 0.09);
+}
+
+.medical-fields {
+  min-width: 0;
+  margin: 18px 0 0;
+  padding: 12px 12px 1px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.medical-fields legend {
+  padding: 0 5px;
+  color: #434b43;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.medical-description {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
 }
 
 .form-actions {
@@ -711,19 +751,21 @@ td {
 .login-brand {
   width: 43px;
   height: 43px;
-  margin-bottom: 24px;
+  margin: 0 auto 24px;
   border-radius: 13px;
   font-size: 21px;
 }
 
 .login-eyebrow {
   margin-bottom: 9px;
+  text-align: center;
 }
 
 .login-card h1 {
   margin-bottom: 9px;
   font-size: 29px;
   letter-spacing: -1px;
+  text-align: center;
 }
 
 .login-description {
@@ -731,6 +773,7 @@ td {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
+  text-align: center;
 }
 
 .login-form .field {

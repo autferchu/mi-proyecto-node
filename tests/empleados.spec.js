@@ -13,6 +13,10 @@ function crearEmpleadoValido(overrides = {}) {
     email: `fernando_${Date.now()}_${Math.random().toString(36).slice(2)}@test.com`,
     puesto: 'QA Analyst',
     salario: 3200000,
+    medico_responsable: 'Dra. Laura Méndez',
+    especialidad: 'Cardiología',
+    fecha_consulta: '2026-01-15',
+    observaciones: 'Control de rutina',
     ...overrides
   };
 }
@@ -97,7 +101,36 @@ test.describe('CRUD Empleados', () => {
     expect(body.data.email).toBe(empleado.email);
     expect(body.data.puesto).toBe(empleado.puesto);
     expect(body.data.salario).toBe(empleado.salario);
+    expect(body.data.medico_responsable).toBe(empleado.medico_responsable);
+    expect(body.data.especialidad).toBe(empleado.especialidad);
+    expect(body.data.fecha_consulta).toBe(empleado.fecha_consulta);
+    expect(body.data.observaciones).toBe(empleado.observaciones);
     expect(body.data).toHaveProperty('id');
+  });
+
+  test('Falla si la ficha médica no contiene una especialidad válida', async ({ request }) => {
+    const empleado = crearEmpleadoValido({ especialidad: 'Especialidad inexistente' });
+    const response = await request.post('/api/empleados', { data: empleado });
+
+    expect(response.status()).toBe(400);
+  });
+
+  test('Permite indicar una especialidad personalizada cuando se selecciona Otra', async ({ request }) => {
+    const empleado = crearEmpleadoValido({
+      especialidad: 'Otra',
+      especialidad_otra: 'Medicina del deporte'
+    });
+    const response = await request.post('/api/empleados', { data: empleado });
+
+    expect(response.status()).toBe(201);
+    expect((await response.json()).data.especialidad).toBe('Medicina del deporte');
+  });
+
+  test('Falla si la fecha de atención no es una fecha real', async ({ request }) => {
+    const empleado = crearEmpleadoValido({ fecha_consulta: '2026-02-31' });
+    const response = await request.post('/api/empleados', { data: empleado });
+
+    expect(response.status()).toBe(400);
   });
 
   test('Obtener un empleado por ID', async ({ request }) => {
@@ -126,6 +159,8 @@ test.describe('CRUD Empleados', () => {
     const body = await updateResponse.json();
     expect(body.data.puesto).toBe('QA Lead');
     expect(body.data.salario).toBe(3800000);
+    expect(body.data.medico_responsable).toBe(empleado.medico_responsable);
+    expect(body.data.especialidad).toBe(empleado.especialidad);
   });
 
   test('Eliminar un empleado existente', async ({ request }) => {
